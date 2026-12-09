@@ -13,26 +13,44 @@ data class CurrencyState(
     val isLive: Boolean = false,
     val isRefreshing: Boolean = false,
     val statusMessage: String? = null
-)
+) {
+    /**
+     * State transition for a failed live refresh: the last usable rates
+     * (cached or default) stay exposed to the UI; only the refresh flags
+     * and the status message change.
+     */
+    fun withFailedRefresh(): CurrencyState =
+        copy(isRefreshing = false, statusMessage = "Offline — using cached rates")
+}
 
 class CurrencyRepository(private val settingsRepository: SettingsRepository) {
 
-    fun parseCachedRates(json: String?): Map<String, Double> {
-        if (json.isNullOrBlank()) return UnitConverter.defaultCurrencies
-        return try {
-            val obj = JSONObject(json)
-            val result = UnitConverter.defaultCurrencies.toMutableMap()
-            val keys = obj.keys()
-            while (keys.hasNext()) {
-                val code = keys.next()
-                val rate = obj.optDouble(code, -1.0)
-                if (rate > 0.0) {
-                    result[code] = rate
+    companion object {
+        /**
+         * Merges cached rates over [UnitConverter.defaultCurrencies].
+         * Null, blank or malformed JSON falls back to the defaults, and
+         * cached entries for unknown codes or with a non-positive value
+         * are ignored.
+         * Pure function: it needs no Android dependencies, so it lives on
+         * the companion object to stay unit-testable.
+         */
+        fun parseCachedRates(json: String?): Map<String, Double> {
+            if (json.isNullOrBlank()) return UnitConverter.defaultCurrencies
+            return try {
+                val obj = JSONObject(json)
+                val result = UnitConverter.defaultCurrencies.toMutableMap()
+                val keys = obj.keys()
+                while (keys.hasNext()) {
+                    val code = keys.next()
+                    val rate = obj.optDouble(code, -1.0)
+                    if (code in result && rate > 0.0) {
+                        result[code] = rate
+                    }
                 }
+                result
+            } catch (_: Exception) {
+                UnitConverter.defaultCurrencies
             }
-            result
-        } catch (_: Exception) {
-            UnitConverter.defaultCurrencies
         }
     }
 
