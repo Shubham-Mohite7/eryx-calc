@@ -15,7 +15,15 @@ data class CurrencyState(
     val statusMessage: String? = null
 )
 
-class CurrencyRepository(private val settingsRepository: SettingsRepository) {
+class CurrencyRepository(
+    private val settingsRepository: SettingsRepository? = null,
+    private val endpointUrl: String = DEFAULT_ENDPOINT_URL
+) {
+
+    companion object {
+        const val DEFAULT_ENDPOINT_URL = "https://api.frankfurter.app/latest?from=USD"
+        const val OFFLINE_STATUS_MESSAGE = "Offline — using cached rates"
+    }
 
     fun parseCachedRates(json: String?): Map<String, Double> {
         if (json.isNullOrBlank()) return UnitConverter.defaultCurrencies
@@ -26,7 +34,7 @@ class CurrencyRepository(private val settingsRepository: SettingsRepository) {
             while (keys.hasNext()) {
                 val code = keys.next()
                 val rate = obj.optDouble(code, -1.0)
-                if (rate > 0.0) {
+                if (result.containsKey(code) && rate > 0.0 && rate.isFinite()) {
                     result[code] = rate
                 }
             }
@@ -36,9 +44,30 @@ class CurrencyRepository(private val settingsRepository: SettingsRepository) {
         }
     }
 
+    fun applyRefreshResult(
+        current: CurrencyState,
+        result: Result<Pair<Map<String, Double>, Long>>
+    ): CurrencyState = result.fold(
+        onSuccess = { (rates, ts) ->
+            current.copy(
+                rates = rates,
+                lastUpdatedMillis = ts,
+                isLive = true,
+                isRefreshing = false,
+                statusMessage = "Rates updated"
+            )
+        },
+        onFailure = {
+            current.copy(
+                isRefreshing = false,
+                statusMessage = OFFLINE_STATUS_MESSAGE
+            )
+        }
+    )
+
     suspend fun fetchLiveRates(): Result<Pair<Map<String, Double>, Long>> = withContext(Dispatchers.IO) {
         try {
-            val url = URL("https://api.frankfurter.app/latest?from=USD")
+            val url = URL(endpointUrl)
             val conn = (url.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 7000
                 readTimeout = 7000
@@ -63,7 +92,7 @@ class CurrencyRepository(private val settingsRepository: SettingsRepository) {
                 merged.forEach { (k, v) -> put(k, v) }
             }.toString()
             val now = System.currentTimeMillis()
-            settingsRepository.saveCurrencyRates(jsonToSave, now)
+            settingsRepository?.saveCurrencyRates(jsonToSave, now)
             Result.success(merged to now)
         } catch (e: Exception) {
             Result.failure(e)

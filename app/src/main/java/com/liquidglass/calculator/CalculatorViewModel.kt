@@ -765,28 +765,10 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             _currencyState.update { it.copy(isRefreshing = true, statusMessage = null) }
             val result = currencyRepo.fetchLiveRates()
-            result.fold(
-                onSuccess = { (rates, ts) ->
-                    _currencyState.update {
-                        it.copy(
-                            rates = rates,
-                            lastUpdatedMillis = ts,
-                            isLive = true,
-                            isRefreshing = false,
-                            statusMessage = "Rates updated"
-                        )
-                    }
-                    recomputeConversion()
-                },
-                onFailure = {
-                    _currencyState.update {
-                        it.copy(
-                            isRefreshing = false,
-                            statusMessage = "Offline — using cached rates"
-                        )
-                    }
-                }
-            )
+            _currencyState.update { currencyRepo.applyRefreshResult(it, result) }
+            if (result.isSuccess) {
+                recomputeConversion()
+            }
         }
     }
 
