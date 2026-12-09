@@ -13,6 +13,7 @@ import com.liquidglass.calculator.data.AccentOption
 import com.liquidglass.calculator.data.AppSettings
 import com.liquidglass.calculator.data.CalculatorLayoutStyle
 import com.liquidglass.calculator.data.CalculatorMode
+import com.liquidglass.calculator.data.CurrencyRepository
 import com.liquidglass.calculator.data.CurrencyState
 import com.liquidglass.calculator.data.GraphFunctionItem
 import com.liquidglass.calculator.data.HapticStrength
@@ -165,7 +166,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     init {
         viewModelScope.launch {
             settingsRepo.currencyCacheFlow.collectLatest { (json, updatedAt) ->
-                val parsed = currencyRepo.parseCachedRates(json)
+                val parsed = CurrencyRepository.parseCachedRates(json)
                 _currencyState.update {
                     it.copy(
                         rates = parsed,
@@ -779,12 +780,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                     recomputeConversion()
                 },
                 onFailure = {
-                    _currencyState.update {
-                        it.copy(
-                            isRefreshing = false,
-                            statusMessage = "Offline — using cached rates"
-                        )
-                    }
+                    _currencyState.update { it.withFailedRefresh() }
                 }
             )
         }
