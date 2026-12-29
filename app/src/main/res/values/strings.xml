@@ -6,4 +6,19 @@
     <string name="splash_wordmark_b">Calc</string>
     <string name="splash_tagline">Simple math, done fast.</string>
     <string name="splash_version">Version %1$s</string>
+    <string name="cd_calculator_modes">Calculator Modes</string>
+    <string name="cd_history">History</string>
+    <string name="cd_more_tools">More tools and settings</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_backspace">Backspace</string>
+    <string name="cd_swap_units">Swap Units</string>
+    <string name="cd_swap_from_to">Swap From and To units</string>
+    <string name="cd_swap">Swap</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_undo">Undo</string>
+    <string name="cd_redo">Redo</string>
+    <string name="cd_expand_result">Expand result</string>
+    <string name="cd_one_handed_full">One-handed mode: full width. Tap to change</string>
+    <string name="cd_one_handed_left">One-handed mode: left. Tap to change</string>
+    <string name="cd_one_handed_right">One-handed mode: right. Tap to change</string>
 </resources>
