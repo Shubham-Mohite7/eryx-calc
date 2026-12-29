@@ -64,6 +64,8 @@ import com.liquidglass.calculator.ui.theme.LocalGlassPalette
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.liquidglass.calculator.R
 
 @Composable
 fun ConverterContent(
@@ -124,7 +126,7 @@ fun ConverterContent(
 
             GlassCircleButton(
                 onClick = viewModel::swapConverterUnits,
-                contentDescription = "Swap Units",
+                contentDescription = stringResource(R.string.cd_swap_units),
                 size = 44.dp
             ) {
                 IconSwapArrows(p.textPrimary, 19.dp)
@@ -296,7 +298,7 @@ fun ConverterContent(
                 // Floating vertical swap pill between cards
                 GlassCircleButton(
                     onClick = viewModel::swapConverterUnits,
-                    contentDescription = "Swap From and To units",
+                    contentDescription = stringResource(R.string.cd_swap_from_to),
                     size = 42.dp,
                     containerColor = p.displaySurface,
                     modifier = Modifier.align(Alignment.Center)
@@ -322,7 +324,7 @@ fun ConverterContent(
                         onClick = { viewModel.converterAppend("⌫") },
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         containerColor = p.secondaryKeySurface,
-                        contentDescription = "Backspace"
+                        contentDescription = stringResource(R.string.cd_backspace)
                     ) { IconBackspaceKey(p.textPrimary, 22.dp) }
                 }
                 Row(modifier = Modifier.weight(1f, fill = false).height(70.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -351,7 +353,7 @@ fun ConverterContent(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         containerColor = p.accent,
                         pressedColor = p.accent.copy(alpha = 0.85f),
-                        contentDescription = "Swap"
+                        contentDescription = stringResource(R.string.cd_swap)
                     ) { IconSwapArrows(p.onAccent, 22.dp) }
                 }
             }
@@ -446,7 +448,7 @@ private fun UnitPickerModal(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 GlassText(text = title, fontSizeSp = 18f, fontWeight = FontWeight.SemiBold)
-                GlassCircleButton(onClick = onDismiss, contentDescription = "Close", size = 32.dp) {
+                GlassCircleButton(onClick = onDismiss, contentDescription = stringResource(R.string.cd_close), size = 32.dp) {
                     IconCloseX(p.textSecondary, 15.dp)
                 }
             }

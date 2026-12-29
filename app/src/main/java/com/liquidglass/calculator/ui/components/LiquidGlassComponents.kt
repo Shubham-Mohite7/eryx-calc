@@ -54,6 +54,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.liquidglass.calculator.data.CalculatorMode
 import com.liquidglass.calculator.ui.theme.LocalGlassPalette
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.res.stringResource
+import com.liquidglass.calculator.R
 
 /**
  * Ambient frosted backdrop using purely solid translucent blurred shapes (no gradients).
@@ -275,9 +279,11 @@ fun GlassSegmentedModeBar(
                         .weight(1f)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(999.dp))
-                        .clickable(
+                        .selectable(
+                            selected = active,
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
+                            role = Role.RadioButton,
                             onClick = { onSelectMode(mode) }
                         ),
                     contentAlignment = Alignment.Center
@@ -337,9 +343,11 @@ fun GlassSegmentedTextBar(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clickable(
+                        .selectable(
+                            selected = active,
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
+                            role = Role.RadioButton,
                             onClick = { onSelect(idx) }
                         ),
                     contentAlignment = Alignment.Center
@@ -382,11 +390,12 @@ fun GlassSwitch(
             .height(30.dp)
             .clip(RoundedCornerShape(999.dp))
             .background(trackColor)
-            .clickable(
+            .toggleable(
+                value = checked,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 role = Role.Switch,
-                onClick = { onCheckedChange(!checked) }
+                onValueChange = onCheckedChange
             )
             .padding(vertical = 2.dp)
     ) {
@@ -416,7 +425,7 @@ fun GlassSubpageTopBar(
     ) {
         GlassCircleButton(
             onClick = onBack,
-            contentDescription = "Back",
+            contentDescription = stringResource(R.string.cd_back),
             size = 40.dp,
             modifier = Modifier.align(Alignment.CenterStart)
         ) {

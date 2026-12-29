@@ -83,6 +83,12 @@ import com.liquidglass.calculator.ui.components.IconShareArrow
 import com.liquidglass.calculator.ui.components.IconSwapArrows
 import com.liquidglass.calculator.ui.components.IconUndoArrow
 import com.liquidglass.calculator.ui.theme.LocalGlassPalette
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.liquidglass.calculator.R
 
 @Composable
 fun CalculatorScreen(
@@ -115,7 +121,7 @@ fun CalculatorScreen(
         ) {
             GlassCircleButton(
                 onClick = { showModeModal = true },
-                contentDescription = "Calculator Modes",
+                contentDescription = stringResource(R.string.cd_calculator_modes),
                 size = 40.dp
             ) {
                 IconGridMode(p.textPrimary, 19.dp)
@@ -129,7 +135,7 @@ fun CalculatorScreen(
 
             GlassCircleButton(
                 onClick = { viewModel.navigateTo(AppDestination.HISTORY) },
-                contentDescription = "History",
+                contentDescription = stringResource(R.string.cd_history),
                 size = 40.dp
             ) {
                 IconHistoryClock(p.textPrimary, 19.dp)
@@ -137,7 +143,7 @@ fun CalculatorScreen(
 
             GlassCircleButton(
                 onClick = { showMoreMenu = true },
-                contentDescription = "More tools and settings",
+                contentDescription = stringResource(R.string.cd_more_tools),
                 size = 40.dp
             ) {
                 IconMoreDots(p.textPrimary, 19.dp)
@@ -254,7 +260,7 @@ fun CalculatorScreen(
                     GlassText(text = "Calculator Mode", fontSizeSp = 18f, fontWeight = FontWeight.SemiBold)
                     GlassCircleButton(
                         onClick = { showModeModal = false },
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.cd_close),
                         size = 32.dp
                     ) {
                         IconCloseX(p.textSecondary, 15.dp)
@@ -348,7 +354,7 @@ fun CalculatorScreen(
                     GlassText(text = "Tools & Actions", fontSizeSp = 18f, fontWeight = FontWeight.SemiBold)
                     GlassCircleButton(
                         onClick = { showMoreMenu = false },
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.cd_close),
                         size = 32.dp
                     ) {
                         IconCloseX(p.textSecondary, 15.dp)
@@ -519,13 +525,16 @@ private fun CalculatorDisplayCard(
                             )
                         }
                     }
+                    val undoLabel = stringResource(R.string.cd_undo)
+                    val redoLabel = stringResource(R.string.cd_redo)
                     AnimatedVisibility(visible = calcState.canUndo, enter = fadeIn(), exit = fadeOut()) {
                         Box(
                             modifier = Modifier
                                 .size(28.dp)
                                 .clip(CircleShape)
                                 .background(p.secondaryKeySurface)
-                                .clickable(onClick = onUndo),
+                                .clickable(role = Role.Button, onClick = onUndo)
+                                .semantics { contentDescription = undoLabel },
                             contentAlignment = Alignment.Center
                         ) {
                             IconUndoArrow(p.textSecondary, 14.dp)
@@ -537,7 +546,8 @@ private fun CalculatorDisplayCard(
                                 .size(28.dp)
                                 .clip(CircleShape)
                                 .background(p.secondaryKeySurface)
-                                .clickable(onClick = onRedo),
+                                .clickable(role = Role.Button, onClick = onRedo)
+                                .semantics { contentDescription = redoLabel },
                             contentAlignment = Alignment.Center
                         ) {
                             IconRedoArrow(p.textSecondary, 14.dp)
@@ -593,18 +603,27 @@ private fun CalculatorDisplayCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val expandLabel = stringResource(R.string.cd_expand_result)
                     Box(
                         modifier = Modifier
                             .size(34.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(p.secondaryKeySurface)
                             .border(0.7.dp, p.glassBorder, RoundedCornerShape(10.dp))
-                            .clickable(onClick = onExpandClick),
+                            .clickable(role = Role.Button, onClick = onExpandClick)
+                            .semantics { contentDescription = expandLabel },
                         contentAlignment = Alignment.Center
                     ) {
                         IconExpandCorners(p.textSecondary, 16.dp)
                     }
                     if (onCycleReachability != null) {
+                        val reachDescription = stringResource(
+                            when (settings.oneHandedMode) {
+                                OneHandedMode.FULL -> R.string.cd_one_handed_full
+                                OneHandedMode.LEFT -> R.string.cd_one_handed_left
+                                OneHandedMode.RIGHT -> R.string.cd_one_handed_right
+                            }
+                        )
                         val reachLabel = when (settings.oneHandedMode) {
                             OneHandedMode.FULL -> "⇔"
                             OneHandedMode.LEFT -> "◀"
@@ -619,7 +638,8 @@ private fun CalculatorDisplayCard(
                                     else p.secondaryKeySurface
                                 )
                                 .border(0.7.dp, p.glassBorder, RoundedCornerShape(10.dp))
-                                .clickable(onClick = onCycleReachability)
+                                .clickable(role = Role.Button, onClick = onCycleReachability)
+                                .semantics { contentDescription = reachDescription }
                                 .padding(horizontal = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
@@ -708,7 +728,7 @@ private fun StandardKeypad(
                 onClick = viewModel::backspace,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 containerColor = p.secondaryKeySurface,
-                contentDescription = "Backspace"
+                contentDescription = stringResource(R.string.cd_backspace)
             ) {
                 IconBackspaceKey(p.textPrimary, 25.dp)
             }
@@ -927,7 +947,7 @@ private fun ScientificKeypad(
                 onClick = viewModel::backspace,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 containerColor = p.secondaryKeySurface,
-                contentDescription = "Backspace"
+                contentDescription = stringResource(R.string.cd_backspace)
             ) { IconBackspaceKey(p.textPrimary, 20.dp) }
             CalcKey("°", Modifier.weight(1f).fillMaxHeight(), p.secondaryKeySurface, p.textPrimary, 18f) { viewModel.insertToken("°") }
         }
@@ -1129,7 +1149,7 @@ private fun ModeModalRow(
             .clip(RoundedCornerShape(16.dp))
             .background(if (selected) p.activePillSurface else p.cardSurface)
             .border(0.8.dp, p.glassBorder, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
